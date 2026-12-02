@@ -1,11 +1,7 @@
-
 from contextlib import asynccontextmanager
-
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-
 from sqlalchemy.orm import Session
-
 from database import engine, get_db, Base
 from models import Prediction
 from schemas import (
@@ -13,7 +9,6 @@ from schemas import (
     PredictionResponse,
     HistoryResponse
 )
-
 from ml.predict import predict_insurance
 
 
@@ -42,10 +37,6 @@ app.add_middleware(
 )
 
 
-# =====================================
-# HEALTH CHECK
-# =====================================
-
 @app.get("/health")
 def health_check():
 
@@ -55,30 +46,15 @@ def health_check():
     }
 
 
-# =====================================
-# PREDICT INSURANCE COST
-# =====================================
-
-@app.post(
-    "/predict",
-    response_model=PredictionResponse
-)
-def predict(
-    request: PredictionRequest,
-    db: Session = Depends(get_db)
-):
+@app.post("/predict",response_model=PredictionResponse)
+def predict(request: PredictionRequest,db: Session = Depends(get_db)):
 
     try:
-
         input_data = request.model_dump()
 
         predicted_cost = predict_insurance(input_data)
 
-        # Save prediction to PostgreSQL
-        new_prediction = Prediction(
-            **input_data,
-            predicted_cost=predicted_cost
-        )
+        new_prediction = Prediction(**input_data,predicted_cost=predicted_cost)
 
         db.add(new_prediction)
         db.commit()
@@ -87,32 +63,14 @@ def predict(
         return new_prediction
 
     except Exception as error:
-
         db.rollback()
-
-        raise HTTPException(
-            status_code=500,
-            detail=f"Prediction failed: {str(error)}"
-        )
+        raise HTTPException(status_code=500,detail=f"Prediction failed: {str(error)}")
 
 
-# =====================================
-# GET PREDICTION HISTORY
-# =====================================
-
-@app.get(
-    "/history",
-    response_model=list[HistoryResponse]
-)
-def get_history(
-    db: Session = Depends(get_db)
-):
+@app.get("/history",response_model=list[HistoryResponse])
+def get_history(db: Session = Depends(get_db)):
 
     records = (
-        db.query(Prediction)
-        .order_by(Prediction.created_at.desc())
-        .limit(100)
-        .all()
+        db.query(Prediction).order_by(Prediction.created_at.desc()).limit(100).all()
     )
-
     return records
