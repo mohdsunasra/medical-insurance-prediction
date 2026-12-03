@@ -27,9 +27,6 @@ def predict_insurance(data):
         columns=preprocessor.get_feature_names_out()
     )
 
-    X["age_smoker"] = X["age"] * X["smoker"]
-    X["bmi_smoker"] = X["bmi"] * X["smoker"]
-    
     X = X[feature_columns]
     prediction = model.predict(X)
 
