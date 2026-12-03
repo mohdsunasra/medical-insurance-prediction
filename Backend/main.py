@@ -45,11 +45,13 @@ def health_check():
         "message": "Insurance Prediction API is working"
     }
 
-
 @app.post("/predict",response_model=PredictionResponse)
 def predict(request: PredictionRequest,db: Session = Depends(get_db)):
 
     try:
+        
+
+         
         input_data = request.model_dump()
 
         predicted_cost = predict_insurance(input_data)

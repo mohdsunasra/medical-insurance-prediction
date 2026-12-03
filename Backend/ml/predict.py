@@ -15,7 +15,6 @@ preprocessor = joblib.load(
     ML_DIR / "insurance_preprocessor.joblib"
 )
 
-
 def predict_insurance(data):
 
     raw_data = pd.DataFrame([data])
@@ -27,7 +26,13 @@ def predict_insurance(data):
         columns=preprocessor.get_feature_names_out()
     )
 
+    # Feature engineering
+    X["age_smoker"] = X["age"] * X["smoker"]
+    X["bmi_smoker"] = X["bmi"] * X["smoker"]
+
+    # Match training feature columns
     X = X[feature_columns]
+
     prediction = model.predict(X)
 
     return float(prediction[0])
